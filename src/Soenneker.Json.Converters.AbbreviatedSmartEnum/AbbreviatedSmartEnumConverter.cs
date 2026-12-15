@@ -9,7 +9,7 @@ namespace Soenneker.Json.Converters.AbbreviatedSmartEnum;
 /// Serializes an abbreviated smart enum as its abbreviation string.
 /// </summary>
 /// <typeparam name="TEnum">The abbreviated smart-enum type.</typeparam>
-public sealed class SmartEnumAbbreviationConverter<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicFields)] TEnum> : JsonConverter<TEnum> where TEnum : AbbreviatedSmartEnum<TEnum>
+public sealed class SmartEnumAbbreviationConverter<TEnum> : JsonConverter<TEnum> where TEnum : AbbreviatedSmartEnum<TEnum>
 {
     /// <summary>
     /// Reads an abbreviation string and resolves the corresponding smart-enum instance.
