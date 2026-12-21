@@ -24,6 +24,9 @@ public sealed class SmartEnumAbbreviationConverter<[DynamicallyAccessedMembers(D
         switch (reader.TokenType)
         {
             case JsonTokenType.String:
+                if (!reader.HasValueSequence && reader.ValueSpan is [byte code] && code < 128)
+                    return GetFromAbbreviation(AsciiAbbreviationCache.Get(code));
+
                 return GetFromAbbreviation(reader.GetString()!);
 
             default:

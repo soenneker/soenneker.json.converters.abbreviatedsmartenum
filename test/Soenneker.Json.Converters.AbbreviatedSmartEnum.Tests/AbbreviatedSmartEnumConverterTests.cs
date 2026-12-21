@@ -41,4 +41,15 @@ public class AbbreviatedSmartEnumConverterTests : HostedUnitTest
         {
         }
     }
+
+    [Test]
+    public void Alternating_and_escaped_codes_resolve_independently()
+    {
+        var options = new JsonSerializerOptions();
+        options.Converters.Add(new SmartEnumAbbreviationConverter<Status>());
+        var result = JsonSerializer.Deserialize<Status[]>("[\"A\",\"D\",\"\\u0041\",\"D\"]", options);
+        if (result is not { Length: 4 } || result[0] != Status.Active || result[1] != Status.Disabled ||
+            result[2] != Status.Active || result[3] != Status.Disabled)
+            throw new System.InvalidOperationException();
+    }
 }
