@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -24,10 +24,18 @@ public sealed class SmartEnumAbbreviationConverter<[DynamicallyAccessedMembers(D
         switch (reader.TokenType)
         {
             case JsonTokenType.String:
-                if (!reader.HasValueSequence && reader.ValueSpan is [byte code] && code < 128)
-                    return GetFromAbbreviation(AsciiAbbreviationCache.Get(code));
+                if (!reader.HasValueSequence)
+                {
+                    ReadOnlySpan<byte> span = reader.ValueSpan;
+                    if (span is [byte code] && code < 128)
+                        return GetFromAbbreviation(AbbreviationCache.Get(code));
 
-                return GetFromAbbreviation(reader.GetString()!);
+                    if (!reader.ValueIsEscaped)
+                        return GetFromAbbreviation(AbbreviationCache.GetCode(span) ?? reader.GetString()!);
+                }
+
+                string? cached = AbbreviationCache.GetDecoded(ref reader);
+                return GetFromAbbreviation(cached ?? reader.GetString()!);
 
             default:
                 throw new JsonException($"Unexpected token {reader.TokenType} when parsing a smart enum.");
